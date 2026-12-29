@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Student Planner</title>
+  <style>
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #e2e8f0;
+  --border-subtle: #edf2f7;
+
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: #fef2f2;
+
+  --sky: #0284c7;
+  --sky-soft: #f0f9ff;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --sidebar-width: 260px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 0.94rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 40;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 35;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1rem;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.icon-btn.sidebar-close {
+  display: none;
+  margin-left: auto;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-item:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-badge {
+  margin-left: auto;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-item.active .nav-badge {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sidebar-progress-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+}
+
+.sidebar-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-progress-top strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.sidebar-progress-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4f46e5, #059669);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* Main Workspace */
+.main-wrapper {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.icon-btn.menu-toggle {
+  display: none;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.page-subtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.content {
+  padding: 1.5rem 1.75rem 2.5rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-sm {
+  padding: 0.42rem 0.78rem;
+  font-size: 0.83rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-alt);
+  border-color: #cbd5e1;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+}
+
+.btn-link:hover {
+  background: var(--primary-soft);
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.icon-btn.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Panels */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.panel-desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-indigo { background: var(--primary-soft); color: var(--primary); }
+.icon-amber { background: var(--warning-soft); color: var(--warning); }
+.icon-emerald { background: var(--success-soft); color: var(--success); }
+.icon-sky { background: var(--sky-soft); color: var(--sky); }
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+/* Dashboard Two-Column Grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.25rem;
+}
+
+/* Task Lists & Cards */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.task-item:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-sm);
+}
+
+.task-item.completed {
+  background: var(--surface-alt);
+  border-color: var(--border-subtle);
+}
+
+.task-check {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 6px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  padding: 0;
+}
+
+.task-check:hover {
+  border-color: var(--primary);
+}
+
+.task-check.checked {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  word-wrap: break-word;
+}
+
+.task-item.completed .task-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.task-notes {
+  margin: 0.2rem 0 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  word-wrap: break-word;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.subject-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.badge-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-medium {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-low {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.badge-date {
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.badge-overdue {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid #fecaca;
+}
+
+.badge-done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+/* Subject Group Sections */
+.tasks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.subject-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.subject-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.subject-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.subject-group-stats {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.subject-group-body {
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Tasks Toolbar */
+.toolbar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.tasks-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.mini-stat {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+.mini-stat strong {
+  color: var(--text);
+}
+
+.mini-stat.pending {
+  background: var(--warning-soft);
+  border-color: #fde68a;
+  color: var(--warning);
+}
+
+.mini-stat.pending strong {
+  color: var(--warning);
+}
+
+.mini-stat.completed {
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+  color: var(--success);
+}
+
+.mini-stat.completed strong {
+  color: var(--success);
+}
+
+.filters-row {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 0.56rem 0.75rem 0.56rem 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.filters-row select {
+  width: 100%;
+  padding: 0.56rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid rgba(79, 70, 229, 0.25);
+  outline-offset: 0;
+  border-color: var(--primary);
+}
+
+.view-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 0.2rem;
+  border-radius: var(--radius-sm);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 0.36rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Dashboard Subject Progress */
+.subject-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.subject-progress-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  background: var(--surface-alt);
+}
+
+.subject-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.subject-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.subject-name-wrap span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject-progress-pct {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.subject-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Timetable */
+.timetable-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.day-tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.day-tab {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  padding: 0.46rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.day-tab:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.day-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.day-tab.today:not(.active) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.timetable-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.timetable-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 1rem;
+}
+
+#timetableDayLabel {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.summary-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.summary-pill.success {
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+  color: var(--success);
+}
+
+.timetable-list,
+.schedule-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.slot-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: box-shadow 0.15s ease;
+}
+
+.slot-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.slot-card.done {
+  background: var(--surface-alt);
+  opacity: 0.85;
+}
+
+.slot-time-col {
+  min-width: 96px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slot-time-main {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.slot-time-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.slot-duration {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.slot-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.slot-topic {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.slot-card.done .slot-topic {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.slot-location {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.slot-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+
+/* Compact Dashboard Timetable Preview Cards */
+.schedule-preview-list .slot-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "check time actions"
+    "check content content";
+  align-items: start;
+  gap: 0.35rem 0.75rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.schedule-preview-list .slot-card .task-check {
+  grid-area: check;
+  margin-top: 2px;
+}
+
+.schedule-preview-list .slot-card .slot-time-col {
+  grid-area: time;
+  min-width: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+}
+
+.schedule-preview-list .slot-card .slot-duration {
+  margin-top: 0;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+}
+
+.schedule-preview-list .slot-card .slot-content {
+  grid-area: content;
+}
+
+.schedule-preview-list .slot-card .slot-controls {
+  grid-area: actions;
+}
+
+/* Subjects View */
+.inline-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 220px;
+}
+
+.inline-form input[type="text"] {
+  width: 100%;
+  padding: 0.58rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.inline-form input[type="color"] {
+  width: 44px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.subject-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.subject-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.subject-card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subject-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.subject-stat-box {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.25rem;
+}
+
+.subject-stat-box strong {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.subject-stat-box span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Empty States */
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.empty-state p {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 60;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 1.35rem;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.modal-sm {
+  max-width: 400px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 0.56rem 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.form-error {
+  margin: 0.6rem 0 0;
+  min-height: 1.1rem;
+  font-size: 0.83rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.confirm-message {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 80;
+  max-width: min(340px, calc(100vw - 2.5rem));
+}
+
+.toast {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: toast-in 0.2s ease;
+}
+
+.toast.success {
+  background: #065f46;
+}
+
+.toast.error {
+  background: #991b1b;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-row .search-box {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .icon-btn.sidebar-close {
+    display: inline-flex;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .icon-btn.menu-toggle {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 0.9rem 1rem;
+  }
+
+  .content {
+    padding: 1rem 1rem 2.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-label-desktop {
+    display: none;
+  }
+
+  .filters-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slot-card {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .slot-time-col {
+    min-width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .slot-duration {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .page-title {
+    font-size: 1.18rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">SmartPlanner</span>
+          <span class="brand-subtitle">Student Dashboard</span>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarCloseBtn" type="button" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" type="button" data-view="dashboard">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="tasks">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Study Tasks</span>
+          <span class="nav-badge" id="navPendingBadge">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="timetable">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Daily Timetable</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="subjects">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Subjects</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-card">
+          <div class="sidebar-progress-top">
+            <span>Overall Progress</span>
+            <strong id="sidebarProgressPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebarProgressFill" style="width: 0%"></div>
+          </div>
+          <p class="sidebar-progress-note" id="sidebarProgressNote">0 of 0 tasks completed</p>
+        </div>
+
+        <button class="btn btn-ghost btn-block btn-sm" id="resetDemoBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-toggle" id="menuToggleBtn" type="button" aria-label="Open menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="currentDateText"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="quickAddSlotBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span class="btn-label-desktop">Add Study Slot</span>
+          </button>
+          <button class="btn btn-primary" id="newTaskBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>New Task</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- DASHBOARD VIEW -->
+        <section class="view active" id="view-dashboard" aria-label="Dashboard overview">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon icon-indigo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  <rect x="8" y="2" width="8" height="4" rx="1"/>
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Tasks</span>
+                <strong class="stat-value" id="statTotal">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Pending Tasks</span>
+                <strong class="stat-value" id="statPending">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon icon-emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Completed</span>
+                <strong class="stat-value" id="statCompleted">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon icon-sky" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+                  <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Completion Rate</span>
+                <strong class="stat-value" id="statRate">0%</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Upcoming Pending Tasks -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Priority &amp; Upcoming Tasks</h2>
+                  <p class="panel-desc">Focus on your next pending study items</p>
+                </div>
+                <button class="btn-link" type="button" data-goto="tasks">View all</button>
+              </div>
+              <div id="dashboardTasksList" class="task-list compact"></div>
+            </div>
+
+            <!-- Today's Study Timetable -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" id="todayScheduleTitle">Today's Timetable</h2>
+                  <p class="panel-desc" id="todayScheduleSummary">0 sessions scheduled</p>
+                </div>
+                <button class="btn-link" type="button" data-goto="timetable">Manage</button>
+              </div>
+              <div id="dashboardTimetableList" class="schedule-preview-list"></div>
+            </div>
+          </div>
+
+          <!-- Progress by Subject -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Progress by Subject</h2>
+                <p class="panel-desc">Track pending and completed study tasks across subjects</p>
+              </div>
+              <button class="btn-link" type="button" data-goto="subjects">Manage subjects</button>
+            </div>
+            <div id="dashboardSubjectsProgress" class="subject-progress-grid"></div>
+          </div>
+        </section>
+
+        <!-- STUDY TASKS VIEW -->
+        <section class="view" id="view-tasks" aria-label="Study tasks manager">
+          <div class="panel toolbar-panel">
+            <div class="tasks-stats-strip">
+              <span class="mini-stat"><strong id="tasksTotalCount">0</strong> Total</span>
+              <span class="mini-stat pending"><strong id="tasksPendingCount">0</strong> Pending</span>
+              <span class="mini-stat completed"><strong id="tasksCompletedCount">0</strong> Completed</span>
+            </div>
+
+            <div class="filters-row">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="search" id="taskSearchInput" placeholder="Search tasks by title or notes...">
+              </div>
+
+              <select id="filterSubject" aria-label="Filter by subject">
+                <option value="all">All Subjects</option>
+              </select>
+
+              <select id="filterStatus" aria-label="Filter by status">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+              </select>
+
+              <select id="filterPriority" aria-label="Filter by priority">
+                <option value="all">All Priorities</option>
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+
+              <select id="sortTasks" aria-label="Sort tasks">
+                <option value="dueAsc">Due Date (Earliest)</option>
+                <option value="dueDesc">Due Date (Latest)</option>
+                <option value="priority">Priority (High → Low)</option>
+                <option value="subject">Subject (A → Z)</option>
+              </select>
+            </div>
+
+            <div class="view-mode-row">
+              <div class="segmented" role="group" aria-label="Task organization mode">
+                <button type="button" class="seg-btn active" id="modeGroupedBtn" data-mode="grouped">Grouped by Subject</button>
+                <button type="button" class="seg-btn" id="modeListBtn" data-mode="list">Flat List</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="clearFiltersBtn">Clear Filters</button>
+            </div>
+          </div>
+
+          <div id="tasksContainer" class="tasks-container"></div>
+        </section>
+
+        <!-- DAILY TIMETABLE VIEW -->
+        <section class="view" id="view-timetable" aria-label="Daily study timetable">
+          <div class="panel">
+            <div class="timetable-topbar">
+              <div class="day-tabs" id="dayTabs" role="tablist" aria-label="Select day of week"></div>
+              <div class="timetable-actions">
+                <button class="btn btn-ghost btn-sm" id="clearDayBtn" type="button">Clear Day</button>
+                <button class="btn btn-primary btn-sm" id="addSlotBtn" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  <span>Add Slot</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="timetable-summary-bar" id="timetableSummaryBar">
+              <span id="timetableDayLabel">Monday</span>
+              <div class="summary-pills">
+                <span class="summary-pill" id="timetableSessionCount">0 sessions</span>
+                <span class="summary-pill" id="timetableTotalHours">0h scheduled</span>
+                <span class="summary-pill success" id="timetableDoneCount">0 done</span>
+              </div>
+            </div>
+
+            <div id="timetableList" class="timetable-list"></div>
+          </div>
+        </section>
+
+        <!-- SUBJECTS VIEW -->
+        <section class="view" id="view-subjects" aria-label="Manage subjects">
+          <div class="panel add-subject-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Add New Subject</h2>
+                <p class="panel-desc">Create custom subjects to organize your tasks and timetable</p>
+              </div>
+            </div>
+            <form id="addSubjectForm" class="inline-form">
+              <div class="form-field flex-1">
+                <label for="newSubjectName" class="sr-only">Subject name</label>
+                <input type="text" id="newSubjectName" placeholder="e.g., Economics, Operating Systems, French" maxlength="40" required>
+              </div>
+              <div class="form-field">
+                <label for="newSubjectColor" class="sr-only">Subject color</label>
+                <input type="color" id="newSubjectColor" value="#4f46e5" title="Choose subject color">
+              </div>
+              <button type="submit" class="btn btn-primary">Add Subject</button>
+            </form>
+            <p class="form-error" id="subjectFormError" role="alert"></p>
+          </div>
+
+          <div id="subjectsGrid" class="subjects-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- TASK MODAL -->
+  <div class="modal-overlay" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Add Study Task</h2>
+        <button type="button" class="icon-btn" id="closeTaskModalBtn" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="taskTitle">Task Title *</label>
+            <input type="text" id="taskTitle" placeholder="e.g., Solve Chapter 5 Calculus Problems" maxlength="100" required>
+          </div>
+
+          <div class="form-field">
+            <label for="taskSubject">Subject *</label>
+            <select id="taskSubject" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="taskDueDate">Due Date *</label>
+            <input type="date" id="taskDueDate" required>
+          </div>
+
+          <div class="form-field">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="taskStatus">Status</label>
+            <select id="taskStatus">
+              <option value="pending" selected>Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-field full">
+            <label for="taskNotes">Notes (Optional)</label>
+            <textarea id="taskNotes" rows="3" placeholder="Chapters, page numbers, links, or study goals..." maxlength="300"></textarea>
+          </div>
+        </div>
+        <p class="form-error" id="taskFormError" role="alert"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelTaskBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TIMETABLE SLOT MODAL -->
+  <div class="modal-overlay" id="slotModal" role="dialog" aria-modal="true" aria-labelledby="slotModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="slotModalTitle">Add Study Slot</h2>
+        <button type="button" class="icon-btn" id="closeSlotModalBtn" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="slotForm" novalidate>
+        <input type="hidden" id="slotId">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="slotDay">Day *</label>
+            <select id="slotDay" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="slotSubject">Subject *</label>
+            <select id="slotSubject" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="slotStart">Start Time *</label>
+            <input type="time" id="slotStart" required>
+          </div>
+
+          <div class="form-field">
+            <label for="slotEnd">End Time *</label>
+            <input type="time" id="slotEnd" required>
+          </div>
+
+          <div class="form-field full">
+            <label for="slotTopic">Topic / Session Goal *</label>
+            <input type="text" id="slotTopic" placeholder="e.g., Integration practice & past paper review" maxlength="100" required>
+          </div>
+
+          <div class="form-field full">
+            <label for="slotLocation">Location / Notes (Optional)</label>
+            <input type="text" id="slotLocation" placeholder="e.g., Library desk, Room 204, Online lecture" maxlength="100">
+          </div>
+        </div>
+        <p class="form-error" id="slotFormError" role="alert"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelSlotBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveSlotBtn">Save Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <button type="button" class="icon-btn" id="closeConfirmBtn" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="confirm-message" id="confirmMessage">Are you sure?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="cancelConfirmBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="okConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    subjects: 'ssp_subjects_v1',
+    tasks: 'ssp_tasks_v1',
+    timetable: 'ssp_timetable_v1'
+  };
+
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const PRIORITY_ORDER = { High: 1, Medium: 2, Low: 3 };
+
+  const VIEW_TITLES = {
+    dashboard: 'Dashboard',
+    tasks: 'Study Tasks',
+    timetable: 'Daily Timetable',
+    subjects: 'Subjects'
+  };
+
+  // State
+  let subjects = [];
+  let tasks = [];
+  let timetable = [];
+  let activeView = 'dashboard';
+  let taskViewMode = 'grouped';
+  let selectedDay = getTodayDayName();
+  let confirmCallback = null;
+
+  // ---------- Storage Helpers ----------
+  function safeGetStorage(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+      // Storage unavailable (e.g., private iframe); continue with in-memory state.
+    }
+  }
+
+  function persistAll() {
+    safeSetStorage(STORAGE_KEYS.subjects, subjects);
+    safeSetStorage(STORAGE_KEYS.tasks, tasks);
+    safeSetStorage(STORAGE_KEYS.timetable, timetable);
+  }
+
+  // ---------- Date & Time Helpers ----------
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function addDaysISO(days) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + days);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getTodayDayName() {
+    const map = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    return map[new Date().getDay()];
+  }
+
+  function formatDisplayDate(iso) {
+    if (!iso) return 'No date';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function formatTime12h(timeStr) {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    let h = Number(hStr);
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${mStr} ${suffix}`;
+  }
+
+  function timeToMinutes(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function formatDuration(start, end) {
+    const diff = timeToMinutes(end) - timeToMinutes(start);
+    if (diff <= 0) return '0m';
+    const hrs = Math.floor(diff / 60);
+    const mins = diff % 60;
+    if (hrs && mins) return `${hrs}h ${mins}m`;
+    if (hrs) return `${hrs}h`;
+    return `${mins}m`;
+  }
+
+  function generateId(prefix) {
+    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function hexToSoftBg(hex) {
+    if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return '#eef2ff';
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, 0.12)`;
+  }
+
+  // ---------- Default Seed Data ----------
+  function getDefaultSubjects() {
+    return [
+      { id: 'sub_math', name: 'Mathematics', color: '#4f46e5' },
+      { id: 'sub_physics', name: 'Physics', color: '#0284c7' },
+      { id: 'sub_cs', name: 'Computer Science', color: '#7c3aed' },
+      { id: 'sub_chem', name: 'Chemistry', color: '#0d9488' },
+      { id: 'sub_eng', name: 'English Literature', color: '#e11d48' }
+    ];
+  }
+
+  function getDefaultTasks() {
+    return [
+      {
+        id: 'task_1',
+        title: 'Complete Calculus Integration Worksheet',
+        subjectId: 'sub_math',
+        dueDate: addDaysISO(1),
+        priority: 'High',
+        completed: false,
+        notes: 'Exercises 5.2 questions 1–12 and substitution problems.'
+      },
+      {
+        id: 'task_2',
+        title: 'Revise Newton’s Laws & Friction Notes',
+        subjectId: 'sub_physics',
+        dueDate: getTodayISO(),
+        priority: 'High',
+        completed: false,
+        notes: 'Focus on inclined plane free-body diagrams.'
+      },
+      {
+        id: 'task_3',
+        title: 'Build Binary Search Tree Practice Script',
+        subjectId: 'sub_cs',
+        dueDate: addDaysISO(2),
+        priority: 'Medium',
+        completed: false,
+        notes: 'Implement insert, search, and in-order traversal.'
+      },
+      {
+        id: 'task_4',
+        title: 'Read Chapter 4 on Chemical Bonding',
+        subjectId: 'sub_chem',
+        dueDate: addDaysISO(-1),
+        priority: 'Medium',
+        completed: true,
+        notes: 'Summarized ionic vs covalent bond energies.'
+      },
+      {
+        id: 'task_5',
+        title: 'Submit Analytical Essay Outline',
+        subjectId: 'sub_eng',
+        dueDate: getTodayISO(),
+        priority: 'Low',
+        completed: true,
+        notes: 'Thesis statement and 3 supporting quotes approved.'
+      },
+      {
+        id: 'task_6',
+        title: 'Prepare Matrix Determinants Quiz Flashcards',
+        subjectId: 'sub_math',
+        dueDate: addDaysISO(4),
+        priority: 'Low',
+        completed: false,
+        notes: 'Cover 3x3 cofactor expansion shortcuts.'
+      }
+    ];
+  }
+
+  function getDefaultTimetable() {
+    const today = getTodayDayName();
+    const otherDay = today === 'Monday' ? 'Tuesday' : 'Monday';
+    return [
+      {
+        id: 'slot_1',
+        day: today,
+        start: '08:30',
+        end: '10:00',
+        subjectId: 'sub_math',
+        topic: 'Calculus Problem Solving',
+        location: 'Study Desk',
+        done: true
+      },
+      {
+        id: 'slot_2',
+        day: today,
+        start: '10:30',
+        end: '12:00',
+        subjectId: 'sub_physics',
+        topic: 'Mechanics & Free-Body Diagrams',
+        location: 'Room 204',
+        done: false
+      },
+      {
+        id: 'slot_3',
+        day: today,
+        start: '14:00',
+        end: '15:30',
+        subjectId: 'sub_cs',
+        topic: 'Data Structures & Algorithms Lab',
+        location: 'Computer Lab',
+        done: false
+      },
+      {
+        id: 'slot_4',
+        day: today,
+        start: '17:00',
+        end: '18:00',
+        subjectId: 'sub_eng',
+        topic: 'Essay Drafting & Proofreading',
+        location: 'Library',
+        done: false
+      },
+      {
+        id: 'slot_5',
+        day: otherDay,
+        start: '09:00',
+        end: '10:30',
+        subjectId: 'sub_chem',
+        topic: 'Chemical Bonding Revision',
+        location: 'Study Desk',
+        done: false
+      },
+      {
+        id: 'slot_6',
+        day: 'Wednesday',
+        start: '15:00',
+        end: '16:30',
+        subjectId: 'sub_math',
+        topic: 'Linear Algebra Practice Set',
+        location: 'Library',
+        done: false
+      }
+    ];
+  }
+
+  function loadInitialState() {
+    const storedSubjects = safeGetStorage(STORAGE_KEYS.subjects);
+    const storedTasks = safeGetStorage(STORAGE_KEYS.tasks);
+    const storedTimetable = safeGetStorage(STORAGE_KEYS.timetable);
+
+    if (Array.isArray(storedSubjects) && storedSubjects.length > 0) {
+      subjects = storedSubjects;
+    } else {
+      subjects = getDefaultSubjects();
+    }
+
+    if (Array.isArray(storedTasks)) {
+      tasks = storedTasks;
+    } else {
+      tasks = getDefaultTasks();
+    }
+
+    if (Array.isArray(storedTimetable)) {
+      timetable = storedTimetable;
+    } else {
+      timetable = getDefaultTimetable();
+    }
+
+    persistAll();
+  }
+
+  function getSubjectById(id) {
+    return subjects.find((s) => s.id === id) || { id: '', name: 'General', color: '#64748b' };
+  }
+
+  // ---------- Toast Notification ----------
+  function showToast(message, type = 'default') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 2800);
+  }
+
+  // ---------- Confirmation Modal ----------
+  function openConfirm(title, message, okLabel, onConfirm) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('okConfirmBtn').textContent = okLabel || 'Confirm';
+    confirmCallback = onConfirm;
+    document.getElementById('confirmModal').hidden = false;
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmModal').hidden = true;
+    confirmCallback = null;
+  }
+
+  // ---------- Navigation & Sidebar ----------
+  function switchView(viewName) {
+    if (!VIEW_TITLES[viewName]) return;
+    activeView = viewName;
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.view === viewName);
+    });
+
+    document.querySelectorAll('.view').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === `view-${viewName}`);
+    });
+
+    document.getElementById('pageTitle').textContent = VIEW_TITLES[viewName];
+    closeMobileSidebar();
+    renderAll();
+  }
+
+  function openMobileSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarBackdrop').classList.add('open');
+  }
+
+  function closeMobileSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('open');
+  }
+
+  // ---------- Populate Subject & Day Selects ----------
+  function populateSelectOptions() {
+    const subjectFilter = document.getElementById('filterSubject');
+    const taskSubject = document.getElementById('taskSubject');
+    const slotSubject = document.getElementById('slotSubject');
+    const prevFilter = subjectFilter.value || 'all';
+    const prevTaskSub = taskSubject.value;
+    const prevSlotSub = slotSubject.value;
+
+    subjectFilter.innerHTML =
+      '<option value="all">All Subjects</option>' +
+      subjects.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+
+    const optionsHtml = subjects
+      .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`)
+      .join('');
+
+    taskSubject.innerHTML = optionsHtml;
+    slotSubject.innerHTML = optionsHtml;
+
+    if (prevFilter === 'all' || subjects.some((s) => s.id === prevFilter)) {
+      subjectFilter.value = prevFilter;
+    }
+    if (subjects.some((s) => s.id === prevTaskSub)) {
+      taskSubject.value = prevTaskSub;
+    }
+    if (subjects.some((s) => s.id === prevSlotSub)) {
+      slotSubject.value = prevSlotSub;
+    }
+
+    const slotDay = document.getElementById('slotDay');
+    if (slotDay.options.length === 0) {
+      slotDay.innerHTML = DAYS.map((d) => `<option value="${d}">${d}</option>`).join('');
+    }
+  }
+
+  // ---------- Rendering ----------
+  function renderStats() {
+    const total = tasks.length;
+    const completed = tasks.filter((t) => t.completed).length;
+    const pending = total - completed;
+    const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statRate').textContent = `${rate}%`;
+
+    document.getElementById('navPendingBadge').textContent = pending;
+    document.getElementById('sidebarProgressPct').textContent = `${rate}%`;
+    document.getElementById('sidebarProgressFill').style.width = `${rate}%`;
+    document.getElementById('sidebarProgressNote').textContent = `${completed} of ${total} tasks completed`;
+
+    document.getElementById('tasksTotalCount').textContent = total;
+    document.getElementById('tasksPendingCount').textContent = pending;
+    document.getElementById('tasksCompletedCount').textContent = completed;
+  }
+
+  function createTaskItemHtml(task) {
+    const sub = getSubjectById(task.subjectId);
+    const today = getTodayISO();
+    const isOverdue = !task.completed && task.dueDate && task.dueDate < today;
+    const priorityClass =
+      task.priority === 'High' ? 'badge-high' : task.priority === 'Low' ? 'badge-low' : 'badge-medium';
+
+    return `
+      <article class="task-item ${task.completed ? 'completed' : ''}" data-task-id="${escapeHtml(task.id)}">
+        <button
+          type="button"
+          class="task-check ${task.completed ? 'checked' : ''}"
+          data-action="toggle-task"
+          data-id="${escapeHtml(task.id)}"
+          aria-label="${task.completed ? 'Mark task as pending' : 'Mark task as completed'}"
+          title="${task.completed ? 'Mark pending' : 'Mark complete'}"
+        >
+          ${
+            task.completed
+              ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+              : ''
+          }
+        </button>
+
+        <div class="task-body">
+          <h3 class="task-title">${escapeHtml(task.title)}</h3>
+          ${task.notes ? `<p class="task-notes">${escapeHtml(task.notes)}</p>` : ''}
+          <div class="task-meta">
+            <span class="badge" style="background:${hexToSoftBg(sub.color)};color:${escapeHtml(sub.color)};">
+              <span class="subject-dot" style="background:${escapeHtml(sub.color)};"></span>
+              ${escapeHtml(sub.name)}
+            </span>
+            <span class="badge ${priorityClass}">${escapeHtml(task.priority)}</span>
+            <span class="badge ${isOverdue ? 'badge-overdue' : 'badge-date'}">
+              ${isOverdue ? 'Overdue · ' : ''}${escapeHtml(formatDisplayDate(task.dueDate))}
+            </span>
+            ${task.completed ? '<span class="badge badge-done">Completed</span>' : ''}
+          </div>
+        </div>
+
+        <div class="task-actions">
+          <button type="button" class="icon-btn" data-action="edit-task" data-id="${escapeHtml(task.id)}" aria-label="Edit task" title="Edit task">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn danger" data-action="delete-task" data-id="${escapeHtml(task.id)}" aria-label="Delete task" title="Delete task">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderDashboard() {
+    // Priority & Upcoming pending tasks
+    const pendingTasks = tasks
+      .filter((t) => !t.completed)
+      .sort((a, b) => {
+        if (a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        return (PRIORITY_ORDER[a.priority] || 9) - (PRIORITY_ORDER[b.priority] || 9);
+      })
+      .slice(0, 4);
+
+    const dashTasksEl = document.getElementById('dashboardTasksList');
+    if (pendingTasks.length === 0) {
+      dashTasksEl.innerHTML = `
+        <div class="empty-state">
+          <strong>All caught up!</strong>
+          <p>No pending study tasks. Add a new task to keep planning ahead.</p>
+        </div>
+      `;
+    } else {
+      dashTasksEl.innerHTML = pendingTasks.map(createTaskItemHtml).join('');
+    }
+
+    // Today's timetable preview
+    const todayName = getTodayDayName();
+    const todaySlots = timetable
+      .filter((s) => s.day === todayName)
+      .sort((a, b) => a.start.localeCompare(b.start));
+
+    document.getElementById('todayScheduleTitle').textContent = `Today's Timetable (${todayName})`;
+    const totalMins = todaySlots.reduce((acc, s) => acc + Math.max(0, timeToMinutes(s.end) - timeToMinutes(s.start)), 0);
+    const hrsLabel = totalMins > 0 ? ` · ${formatDuration('00:00', `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`)}` : '';
+    document.getElementById('todayScheduleSummary').textContent =
+      `${todaySlots.length} session${todaySlots.length === 1 ? '' : 's'} scheduled${hrsLabel}`;
+
+    const dashSlotsEl = document.getElementById('dashboardTimetableList');
+    if (todaySlots.length === 0) {
+      dashSlotsEl.innerHTML = `
+        <div class="empty-state">
+          <strong>No sessions for ${escapeHtml(todayName)}</strong>
+          <p>Click "Add Study Slot" to plan your study blocks for today.</p>
+        </div>
+      `;
+    } else {
+      dashSlotsEl.innerHTML = todaySlots.map(createSlotCardHtml).join('');
+    }
+
+    // Progress by Subject
+    const subProgEl = document.getElementById('dashboardSubjectsProgress');
+    if (subjects.length === 0) {
+      subProgEl.innerHTML = '<div class="empty-state"><strong>No subjects yet</strong><p>Add subjects to organize your studies.</p></div>';
+    } else {
+      subProgEl.innerHTML = subjects
+        .map((sub) => {
+          const subTasks = tasks.filter((t) => t.subjectId === sub.id);
+          const done = subTasks.filter((t) => t.completed).length;
+          const pending = subTasks.length - done;
+          const pct = subTasks.length > 0 ? Math.round((done / subTasks.length) * 100) : 0;
+          return `
+            <div class="subject-progress-card">
+              <div class="subject-progress-head">
+                <div class="subject-name-wrap">
+                  <span class="subject-dot" style="background:${escapeHtml(sub.color)};"></span>
+                  <span>${escapeHtml(sub.name)}</span>
+                </div>
+                <span class="subject-progress-pct">${pct}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;background:${escapeHtml(sub.color)};"></div>
+              </div>
+              <div class="subject-progress-meta">
+                <span>${pending} pending</span>
+                <span>${done} completed</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  function getFilteredTasks() {
+    const query = document.getElementById('taskSearchInput').value.trim().toLowerCase();
+    const subjectFilter = document.getElementById('filterSubject').value;
+    const statusFilter = document.getElementById('filterStatus').value;
+    const priorityFilter = document.getElementById('filterPriority').value;
+    const sortBy = document.getElementById('sortTasks').value;
+
+    const filtered = tasks.filter((t) => {
+      if (subjectFilter !== 'all' && t.subjectId !== subjectFilter) return false;
+      if (statusFilter === 'pending' && t.completed) return false;
+      if (statusFilter === 'completed' && !t.completed) return false;
+      if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false;
+      if (query) {
+        const subName = getSubjectById(t.subjectId).name.toLowerCase();
+        const hay = `${t.title} ${t.notes || ''} ${subName}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (sortBy === 'dueDesc') return b.dueDate.localeCompare(a.dueDate);
+      if (sortBy === 'priority') {
+        const diff = (PRIORITY_ORDER[a.priority] || 9) - (PRIORITY_ORDER[b.priority] || 9);
+        return diff !== 0 ? diff : a.dueDate.localeCompare(b.dueDate);
+      }
+      if (sortBy === 'subject') {
+        const sA = getSubjectById(a.subjectId).name;
+        const sB = getSubjectById(b.subjectId).name;
+        return sA.localeCompare(sB) || a.dueDate.localeCompare(b.dueDate);
+      }
+      return a.dueDate.localeCompare(b.dueDate);
+    });
+
+    return filtered;
+  }
+
+  function renderTasksView() {
+    const container = document.getElementById('tasksContainer');
+    const filtered = getFilteredTasks();
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="panel">
+          <div class="empty-state">
+            <strong>No matching tasks found</strong>
+            <p>Try adjusting your search or filters, or create a new study task.</p>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (taskViewMode === 'list') {
+      container.innerHTML = `<div class="panel"><div class="task-list">${filtered.map(createTaskItemHtml).join('')}</div></div>`;
+      return;
+    }
+
+    // Grouped by Subject
+    const groups = new Map();
+    filtered.forEach((t) => {
+      const key = t.subjectId || '__general';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(t);
+    });
+
+    let html = '';
+    groups.forEach((groupTasks, subId) => {
+      const sub = getSubjectById(subId);
+      const doneCount = groupTasks.filter((t) => t.completed).length;
+      const pendingCount = groupTasks.length - doneCount;
+      html += `
+        <div class="subject-group">
+          <div class="subject-group-header">
+            <div class="subject-group-title">
+              <span class="subject-dot" style="background:${escapeHtml(sub.color)};width:10px;height:10px;"></span>
+              <span>${escapeHtml(sub.name)}</span>
+            </div>
+            <span class="subject-group-stats">${pendingCount} pending · ${doneCount} completed</span>
+          </div>
+          <div class="subject-group-body">
+            ${groupTasks.map(createTaskItemHtml).join('')}
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function createSlotCardHtml(slot) {
+    const sub = getSubjectById(slot.subjectId);
+    return `
+      <article class="slot-card ${slot.done ? 'done' : ''}" style="border-left-color:${escapeHtml(sub.color)};">
+        <button
+          type="button"
+          class="task-check ${slot.done ? 'checked' : ''}"
+          data-action="toggle-slot"
+          data-id="${escapeHtml(slot.id)}"
+          aria-label="${slot.done ? 'Mark session incomplete' : 'Mark session completed'}"
+          title="${slot.done ? 'Mark incomplete' : 'Mark done'}"
+        >
+          ${
+            slot.done
+              ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+              : ''
+          }
+        </button>
+
+        <div class="slot-time-col">
+          <span class="slot-time-main">${escapeHtml(formatTime12h(slot.start))}</span>
+          <span class="slot-time-sub">to ${escapeHtml(formatTime12h(slot.end))}</span>
+          <span class="slot-duration">${escapeHtml(formatDuration(slot.start, slot.end))}</span>
+        </div>
+
+        <div class="slot-content">
+          <span class="badge" style="background:${hexToSoftBg(sub.color)};color:${escapeHtml(sub.color)};">
+            <span class="subject-dot" style="background:${escapeHtml(sub.color)};"></span>
+            ${escapeHtml(sub.name)}
+          </span>
+          <h3 class="slot-topic">${escapeHtml(slot.topic)}</h3>
+          ${slot.location ? `<p class="slot-location">${escapeHtml(slot.location)}</p>` : ''}
+        </div>
+
+        <div class="slot-controls">
+          <button type="button" class="icon-btn" data-action="edit-slot" data-id="${escapeHtml(slot.id)}" aria-label="Edit study slot" title="Edit slot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn danger" data-action="delete-slot" data-id="${escapeHtml(slot.id)}" aria-label="Delete study slot" title="Delete slot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderTimetable() {
+    const todayName = getTodayDayName();
+    const tabsEl = document.getElementById('dayTabs');
+    tabsEl.innerHTML = DAYS.map((day) => {
+      const classes = ['day-tab'];
+      if (day === selectedDay) classes.push('active');
+      if (day === todayName) classes.push('today');
+      return `<button type="button" role="tab" aria-selected="${day === selectedDay}" class="${classes.join(' ')}" data-day="${day}">${day.slice(0, 3)}</button>`;
+    }).join('');
+
+    const daySlots = timetable
+      .filter((s) => s.day === selectedDay)
+      .sort((a, b) => a.start.localeCompare(b.start));
+
+    const totalMins = daySlots.reduce((sum, s) => sum + Math.max(0, timeToMinutes(s.end) - timeToMinutes(s.start)), 0);
+    const doneCount = daySlots.filter((s) => s.done).length;
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    const totalLabel = hrs && mins ? `${hrs}h ${mins}m` : hrs ? `${hrs}h` : `${mins}m`;
+
+    document.getElementById('timetableDayLabel').textContent =
+      selectedDay === todayName ? `${selectedDay} (Today)` : selectedDay;
+    document.getElementById('timetableSessionCount').textContent =
+      `${daySlots.length} session${daySlots.length === 1 ? '' : 's'}`;
+    document.getElementById('timetableTotalHours').textContent = `${totalLabel} scheduled`;
+    document.getElementById('timetableDoneCount').textContent = `${doneCount} done`;
+
+    const listEl = document.getElementById('timetableList');
+    if (daySlots.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <strong>No study sessions planned for ${escapeHtml(selectedDay)}</strong>
+          <p>Click "Add Slot" above to build your daily study schedule.</p>
+        </div>
+      `;
+    } else {
+      listEl.innerHTML = daySlots.map(createSlotCardHtml).join('');
+    }
+  }
+
+  function renderSubjectsView() {
+    const grid = document.getElementById('subjectsGrid');
+    if (subjects.length === 0) {
+      grid.innerHTML = '<div class="panel"><div class="empty-state"><strong>No subjects yet</strong><p>Use the form above to add your first subject.</p></div></div>';
+      return;
+    }
+
+    grid.innerHTML = subjects
+      .map((sub) => {
+        const subTasks = tasks.filter((t) => t.subjectId === sub.id);
+        const completed = subTasks.filter((t) => t.completed).length;
+        const pending = subTasks.length - completed;
+        const pct = subTasks.length > 0 ? Math.round((completed / subTasks.length) * 100) : 0;
+
+        return `
+          <article class="subject-card" style="border-top-color:${escapeHtml(sub.color)};">
+            <div class="subject-card-head">
+              <h3 class="subject-card-title">
+                <span class="subject-dot" style="background:${escapeHtml(sub.color)};width:10px;height:10px;"></span>
+                <span>${escapeHtml(sub.name)}</span>
+              </h3>
+              <button
+                type="button"
+                class="icon-btn danger"
+                data-action="delete-subject"
+                data-id="${escapeHtml(sub.id)}"
+                aria-label="Delete subject ${escapeHtml(sub.name)}"
+                title="Delete subject"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="subject-card-stats">
+              <div class="subject-stat-box">
+                <strong>${subTasks.length}</strong>
+                <span>Total</span>
+              </div>
+              <div class="subject-stat-box">
+                <strong>${pending}</strong>
+                <span>Pending</span>
+              </div>
+              <div class="subject-stat-box">
+                <strong>${completed}</strong>
+                <span>Done</span>
+              </div>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${escapeHtml(sub.color)};"></div>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm btn-block"
+              data-action="filter-subject"
+              data-id="${escapeHtml(sub.id)}"
+            >
+              View ${escapeHtml(sub.name)} Tasks
+            </button>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderAll() {
+    populateSelectOptions();
+    renderStats();
+    renderDashboard();
+    renderTasksView();
+    renderTimetable();
+    renderSubjectsView();
+  }
+
+  // ---------- Task Modal ----------
+  function openTaskModal(taskId = null) {
+    if (subjects.length === 0) {
+      showToast('Please add a subject first before creating a task.', 'error');
+      switchView('subjects');
+      return;
+    }
+
+    populateSelectOptions();
+    const form = document.getElementById('taskForm');
+    form.reset();
+    document.getElementById('taskFormError').textContent = '';
+
+    if (taskId) {
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      document.getElementById('taskModalTitle').textContent = 'Edit Study Task';
+      document.getElementById('saveTaskBtn').textContent = 'Update Task';
+      document.getElementById('taskId').value = task.id;
+      document.getElementById('taskTitle').value = task.title;
+      document.getElementById('taskSubject').value = task.subjectId;
+      document.getElementById('taskDueDate').value = task.dueDate;
+      document.getElementById('taskPriority').value = task.priority;
+      document.getElementById('taskStatus').value = task.completed ? 'completed' : 'pending';
+      document.getElementById('taskNotes').value = task.notes || '';
+    } else {
+      document.getElementById('taskModalTitle').textContent = 'Add Study Task';
+      document.getElementById('saveTaskBtn').textContent = 'Save Task';
+      document.getElementById('taskId').value = '';
+      document.getElementById('taskDueDate').value = getTodayISO();
+      document.getElementById('taskPriority').value = 'Medium';
+      document.getElementById('taskStatus').value = 'pending';
+    }
+
+    document.getElementById('taskModal').hidden = false;
+    document.getElementById('taskTitle').focus();
+  }
+
+  function closeTaskModal() {
+    document.getElementById('taskModal').hidden = true;
+  }
+
+  function handleTaskSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('taskId').value.trim();
+    const title = document.getElementById('taskTitle').value.trim();
+    const subjectId = document.getElementById('taskSubject').value;
+    const dueDate = document.getElementById('taskDueDate').value;
+    const priority = document.getElementById('taskPriority').value;
+    const completed = document.getElementById('taskStatus').value === 'completed';
+    const notes = document.getElementById('taskNotes').value.trim();
+    const errorEl = document.getElementById('taskFormError');
+
+    if (!title) {
+      errorEl.textContent = 'Please enter a task title.';
+      return;
+    }
+    if (!subjectId) {
+      errorEl.textContent = 'Please select a subject.';
+      return;
+    }
+    if (!dueDate) {
+      errorEl.textContent = 'Please choose a due date.';
+      return;
+    }
+
+    if (id) {
+      const idx = tasks.findIndex((t) => t.id === id);
+      if (idx !== -1) {
+        tasks[idx] = { ...tasks[idx], title, subjectId, dueDate, priority, completed, notes };
+        showToast('Task updated successfully.', 'success');
+      }
+    } else {
+      tasks.unshift({
+        id: generateId('task'),
+        title,
+        subjectId,
+        dueDate,
+        priority,
+        completed,
+        notes
+      });
+      showToast('New study task added!', 'success');
+    }
+
+    persistAll();
+    closeTaskModal();
+    renderAll();
+  }
+
+  // ---------- Timetable Slot Modal ----------
+  function openSlotModal(slotId = null) {
+    if (subjects.length === 0) {
+      showToast('Please add a subject first before adding a study slot.', 'error');
+      switchView('subjects');
+      return;
+    }
+
+    populateSelectOptions();
+    const form = document.getElementById('slotForm');
+    form.reset();
+    document.getElementById('slotFormError').textContent = '';
+
+    if (slotId) {
+      const slot = timetable.find((s) => s.id === slotId);
+      if (!slot) return;
+      document.getElementById('slotModalTitle').textContent = 'Edit Study Slot';
+      document.getElementById('saveSlotBtn').textContent = 'Update Slot';
+      document.getElementById('slotId').value = slot.id;
+      document.getElementById('slotDay').value = slot.day;
+      document.getElementById('slotSubject').value = slot.subjectId;
+      document.getElementById('slotStart').value = slot.start;
+      document.getElementById('slotEnd').value = slot.end;
+      document.getElementById('slotTopic').value = slot.topic;
+      document.getElementById('slotLocation').value = slot.location || '';
+    } else {
+      document.getElementById('slotModalTitle').textContent = 'Add Study Slot';
+      document.getElementById('saveSlotBtn').textContent = 'Save Slot';
+      document.getElementById('slotId').value = '';
+      document.getElementById('slotDay').value = selectedDay;
+      document.getElementById('slotStart').value = '16:00';
+      document.getElementById('slotEnd').value = '17:00';
+    }
+
+    document.getElementById('slotModal').hidden = false;
+    document.getElementById('slotTopic').focus();
+  }
+
+  function closeSlotModal() {
+    document.getElementById('slotModal').hidden = true;
+  }
+
+  function handleSlotSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById('slotId').value.trim();
+    const day = document.getElementById('slotDay').value;
+    const subjectId = document.getElementById('slotSubject').value;
+    const start = document.getElementById('slotStart').value;
+    const end = document.getElementById('slotEnd').value;
+    const topic = document.getElementById('slotTopic').value.trim();
+    const location = document.getElementById('slotLocation').value.trim();
+    const errorEl = document.getElementById('slotFormError');
+
+    if (!topic) {
+      errorEl.textContent = 'Please enter a topic or session goal.';
+      return;
+    }
+    if (!start || !end) {
+      errorEl.textContent = 'Please select both start and end times.';
+      return;
+    }
+    if (timeToMinutes(end) <= timeToMinutes(start)) {
+      errorEl.textContent = 'End time must be later than start time.';
+      return;
+    }
+
+    if (id) {
+      const idx = timetable.findIndex((s) => s.id === id);
+      if (idx !== -1) {
+        timetable[idx] = { ...timetable[idx], day, subjectId, start, end, topic, location };
+        showToast('Study slot updated.', 'success');
+      }
+    } else {
+      timetable.push({
+        id: generateId('slot'),
+        day,
+        subjectId,
+        start,
+        end,
+        topic,
+        location,
+        done: false
+      });
+      showToast('Study slot added to timetable!', 'success');
+    }
+
+    selectedDay = day;
+    persistAll();
+    closeSlotModal();
+    renderAll();
+  }
+
+  // ---------- Subject Management ----------
+  function handleAddSubject(e) {
+    e.preventDefault();
+    const nameInput = document.getElementById('newSubjectName');
+    const colorInput = document.getElementById('newSubjectColor');
+    const errorEl = document.getElementById('subjectFormError');
+    const name = nameInput.value.trim();
+
+    errorEl.textContent = '';
+    if (!name) {
+      errorEl.textContent = 'Please enter a subject name.';
+      return;
+    }
+    if (subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+      errorEl.textContent = 'A subject with that name already exists.';
+      return;
+    }
+
+    subjects.push({
+      id: generateId('sub'),
+      name,
+      color: colorInput.value || '#4f46e5'
+    });
+
+    nameInput.value = '';
+    persistAll();
+    renderAll();
+    showToast(`Added subject "${name}".`, 'success');
+  }
+
+  // ---------- Delegated Click Actions ----------
+  function handleDocumentClick(e) {
+    const actionBtn = e.target.closest('[data-action]');
+    if (actionBtn) {
+      const { action, id } = actionBtn.dataset;
+
+      if (action === 'toggle-task') {
+        const task = tasks.find((t) => t.id === id);
+        if (task) {
+          task.completed = !task.completed;
+          persistAll();
+          renderAll();
+          showToast(task.completed ? 'Task marked as completed!' : 'Task moved back to pending.', task.completed ? 'success' : 'default');
+        }
+        return;
+      }
+
+      if (action === 'edit-task') {
+        openTaskModal(id);
+        return;
+      }
+
+      if (action === 'delete-task') {
+        const task = tasks.find((t) => t.id === id);
+        if (task) {
+          openConfirm('Delete Task', `Delete "${task.title}"? This cannot be undone.`, 'Delete', () => {
+            tasks = tasks.filter((t) => t.id !== id);
+            persistAll();
+            renderAll();
+            showToast('Task deleted.');
+          });
+        }
+        return;
+      }
+
+      if (action === 'toggle-slot') {
+        const slot = timetable.find((s) => s.id === id);
+        if (slot) {
+          slot.done = !slot.done;
+          persistAll();
+          renderAll();
+          showToast(slot.done ? 'Study session completed!' : 'Session marked incomplete.', slot.done ? 'success' : 'default');
+        }
+        return;
+      }
+
+      if (action === 'edit-slot') {
+        openSlotModal(id);
+        return;
+      }
+
+      if (action === 'delete-slot') {
+        const slot = timetable.find((s) => s.id === id);
+        if (slot) {
+          openConfirm('Delete Study Slot', `Remove "${slot.topic}" from ${slot.day}?`, 'Delete', () => {
+            timetable = timetable.filter((s) => s.id !== id);
+            persistAll();
+            renderAll();
+            showToast('Study slot removed.');
+          });
+        }
+        return;
+      }
+
+      if (action === 'delete-subject') {
+        const sub = subjects.find((s) => s.id === id);
+        if (!sub) return;
+        const linkedTasks = tasks.filter((t) => t.subjectId === id).length;
+        const linkedSlots = timetable.filter((s) => s.subjectId === id).length;
+        if (subjects.length <= 1) {
+          showToast('Keep at least one subject in your planner.', 'error');
+          return;
+        }
+        const detail =
+          linkedTasks || linkedSlots
+            ? `This will also remove ${linkedTasks} task(s) and ${linkedSlots} timetable slot(s) under "${sub.name}".`
+            : `Remove "${sub.name}" from your subjects?`;
+        openConfirm('Delete Subject', detail, 'Delete Subject', () => {
+          subjects = subjects.filter((s) => s.id !== id);
+          tasks = tasks.filter((t) => t.subjectId !== id);
+          timetable = timetable.filter((s) => s.subjectId !== id);
+          persistAll();
+          renderAll();
+          showToast(`Deleted subject "${sub.name}".`);
+        });
+        return;
+      }
+
+      if (action === 'filter-subject') {
+        document.getElementById('filterSubject').value = id;
+        document.getElementById('filterStatus').value = 'all';
+        document.getElementById('filterPriority').value = 'all';
+        document.getElementById('taskSearchInput').value = '';
+        switchView('tasks');
+        return;
+      }
+    }
+
+    // Navigation shortcuts inside panels
+    const gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) {
+      switchView(gotoBtn.dataset.goto);
+      return;
+    }
+
+    // Day tab clicks
+    const dayBtn = e.target.closest('.day-tab');
+    if (dayBtn) {
+      selectedDay = dayBtn.dataset.day;
+      renderTimetable();
+    }
+  }
+
+  // ---------- Event Binding ----------
+  function bindEvents() {
+    // Sidebar nav
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('menuToggleBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('sidebarCloseBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    // Topbar buttons
+    document.getElementById('newTaskBtn').addEventListener('click', () => openTaskModal());
+    document.getElementById('quickAddSlotBtn').addEventListener('click', () => openSlotModal());
+    document.getElementById('addSlotBtn').addEventListener('click', () => openSlotModal());
+
+    // Clear Day
+    document.getElementById('clearDayBtn').addEventListener('click', () => {
+      const count = timetable.filter((s) => s.day === selectedDay).length;
+      if (count === 0) {
+        showToast(`No sessions to clear on ${selectedDay}.`);
+        return;
+      }
+      openConfirm('Clear Day Schedule', `Remove all ${count} study slot(s) on ${selectedDay}?`, 'Clear Day', () => {
+        timetable = timetable.filter((s) => s.day !== selectedDay);
+        persistAll();
+        renderAll();
+        showToast(`Cleared timetable for ${selectedDay}.`);
+      });
+    });
+
+    // Reset Demo Data
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      openConfirm(
+        'Reset Demo Data',
+        'Restore the default sample subjects, tasks, and timetable? Your current changes will be replaced.',
+        'Reset Data',
+        () => {
+          subjects = getDefaultSubjects();
+          tasks = getDefaultTasks();
+          timetable = getDefaultTimetable();
+          selectedDay = getTodayDayName();
+          persistAll();
+          renderAll();
+          showToast('Demo data restored!', 'success');
+        }
+      );
+    });
+
+    // Task Filters
+    ['taskSearchInput', 'filterSubject', 'filterStatus', 'filterPriority', 'sortTasks'].forEach((id) => {
+      const el = document.getElementById(id);
+      const evt = id === 'taskSearchInput' ? 'input' : 'change';
+      el.addEventListener(evt, renderTasksView);
+    });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('taskSearchInput').value = '';
+      document.getElementById('filterSubject').value = 'all';
+      document.getElementById('filterStatus').value = 'all';
+      document.getElementById('filterPriority').value = 'all';
+      document.getElementById('sortTasks').value = 'dueAsc';
+      renderTasksView();
+    });
+
+    // View mode toggle
+    document.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        taskViewMode = btn.dataset.mode;
+        document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderTasksView();
+      });
+    });
+
+    // Modals
+    document.getElementById('taskForm').addEventListener('submit', handleTaskSubmit);
+    document.getElementById('closeTaskModalBtn').addEventListener('click', closeTaskModal);
+    document.getElementById('cancelTaskBtn').addEventListener('click', closeTaskModal);
+    document.getElementById('taskModal').addEventListener('click', (e) => {
+      if (e.target.id === 'taskModal') closeTaskModal();
+    });
+
+    document.getElementById('slotForm').addEventListener('submit', handleSlotSubmit);
+    document.getElementById('closeSlotModalBtn').addEventListener('click', closeSlotModal);
+    document.getElementById('cancelSlotBtn').addEventListener('click', closeSlotModal);
+    document.getElementById('slotModal').addEventListener('click', (e) => {
+      if (e.target.id === 'slotModal') closeSlotModal();
+    });
+
+    document.getElementById('closeConfirmBtn').addEventListener('click', closeConfirm);
+    document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirm);
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirmModal') closeConfirm();
+    });
+    document.getElementById('okConfirmBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        const fn = confirmCallback;
+        closeConfirm();
+        fn();
+      } else {
+        closeConfirm();
+      }
+    });
+
+    // Add Subject
+    document.getElementById('addSubjectForm').addEventListener('submit', handleAddSubject);
+
+    // Delegated clicks
+    document.addEventListener('click', handleDocumentClick);
+
+    // Escape closes modals / mobile drawer
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeTaskModal();
+        closeSlotModal();
+        closeConfirm();
+        closeMobileSidebar();
+      }
+    });
+  }
+
+  // ---------- Init ----------
+  function init() {
+    const todayText = new Date().toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+    document.getElementById('currentDateText').textContent = todayText;
+
+    loadInitialState();
+    bindEvents();
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>
